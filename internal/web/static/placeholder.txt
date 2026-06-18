@@ -1,0 +1,1 @@
+Next.js export files are copied here by `make copy-ui` before the standalone Go build.
