@@ -13,10 +13,10 @@ import (
 )
 
 type Handler struct {
-	store *db.Store
+	store TodoStore
 }
 
-func New(store *db.Store) *Handler {
+func New(store TodoStore) *Handler {
 	return &Handler{store: store}
 }
 
