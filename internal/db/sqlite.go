@@ -83,8 +83,8 @@ func (store *Store) ListTodos(ctx context.Context) ([]models.Todo, error) {
 
 	todos := make([]models.Todo, 0)
 	for rows.Next() {
-		var todo models.Todo
-		if err := rows.Scan(&todo.ID, &todo.Title, &todo.Completed, &todo.CreatedAt, &todo.UpdatedAt); err != nil {
+		todo, err := scanTodo(rows)
+		if err != nil {
 			return nil, fmt.Errorf("scan todo: %w", err)
 		}
 		todos = append(todos, todo)
@@ -121,12 +121,13 @@ func (store *Store) CreateTodo(ctx context.Context, title string) (models.Todo, 
 }
 
 func (store *Store) GetTodo(ctx context.Context, id int64) (models.Todo, error) {
-	var todo models.Todo
-	err := store.database.QueryRowContext(ctx, `
+	row := store.database.QueryRowContext(ctx, `
 		SELECT id, title, completed, created_at, updated_at
 		FROM todos
 		WHERE id = ?
-	`, id).Scan(&todo.ID, &todo.Title, &todo.Completed, &todo.CreatedAt, &todo.UpdatedAt)
+	`, id)
+
+	todo, err := scanTodo(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return models.Todo{}, ErrNotFound
 	}
